@@ -1,0 +1,1 @@
+{"networks":{"parcelmesh":{}},"note":"Publisher-owned peer-network link map (MVP 0.3 §3.3). Empty by default: ParcelMesh pre-approves no peers. A visitor may bind a named peer at runtime in their own browser; that never rewrites this file.","version":1}
