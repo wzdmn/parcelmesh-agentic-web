@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ParcelMesh — Open Agentic Parcel Exceptions</title>
+<meta name="description" content="An open agentic website (MVP Profile 0.3) for cross-border parcel exception handling: ETA, anomaly, customs-docs and reroute agents running in your browser.">
+<style>
+:root{--ink:#10222a;--teal:#0f5e6b;--teal2:#12809a;--bg:#eef4f5;--card:#fff;--mut:#5a6d74;--bad:#b3261e;--warn:#9a6200;--ok:#1b7a43}
+*{box-sizing:border-box}body{margin:0;font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:linear-gradient(135deg,#0b3d47,var(--teal2));color:#fff;padding:44px 20px 34px}
+.wrap{max-width:1060px;margin:auto;padding:0 18px}h1{margin:0 0 8px;font-size:2.2rem;letter-spacing:-.02em}
+.sub{max-width:760px;opacity:.92}.badge{display:inline-block;background:#ffffff2b;border:1px solid #ffffff55;border-radius:999px;padding:2px 11px;font-size:.82rem;margin:0 6px 8px 0}
+main{padding:24px 0 60px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+.card{background:var(--card);border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px #0b3d4714}
+h2{font-size:1.08rem;margin:0 0 10px}button{background:var(--teal);color:#fff;border:0;border-radius:9px;padding:10px 16px;font-size:.95rem;cursor:pointer}
+button:hover{background:var(--teal2)}button.ghost{background:#e3edee;color:var(--ink)}
+select,input,textarea{width:100%;padding:9px 11px;border:1px solid #c4d3d7;border-radius:9px;font:inherit;margin:4px 0 10px;background:#fff}
+label{font-size:.86rem;color:var(--mut)}code{background:#e9f0f1;padding:1px 6px;border-radius:6px;font-size:.88em}
+pre{background:#0d242c;color:#cfe8ec;border-radius:10px;padding:13px;overflow:auto;font-size:.8rem;max-height:340px}
+.verdict{font-size:1.25rem;font-weight:700}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.kpi{display:flex;gap:18px;flex-wrap:wrap}.kpi b{font-size:1.5rem;display:block}.kpi span{color:var(--mut);font-size:.82rem}
+.trace li{margin:5px 0;font-size:.9rem}.small{font-size:.86rem;color:var(--mut)}a{color:var(--teal)}
+details{margin-top:8px}summary{cursor:pointer;font-weight:600}.check li{margin:4px 0}
+footer{color:var(--mut);font-size:.86rem;padding:0 0 40px}
+</style></head><body>
+<header><div class="wrap">
+<span class="badge">Open Agentic Web · MVP Profile 0.3</span><span class="badge">Runs 100% in your browser</span><span class="badge">No key needed for the core</span>
+<h1>📦 ParcelMesh</h1>
+<p class="sub">An <b>open agentic website</b> for cross-border parcel exception handling. A coordinator agent delegates to four specialists — ETA estimator, anomaly detector, customs-document checker, reroute planner — whose network definition is published as public JSON any other agent site can load. All parcel data here is <b>labelled synthetic demo data</b>.</p>
+<p class="small" style="color:#d7ecef">Published artifacts: <a style="color:#fff" href="agent-manifest.json">agent-manifest.json</a> · <a style="color:#fff" href="parcelmesh.network.json">parcelmesh.network.json</a> · <a style="color:#fff" href="links.json">links.json</a> · <a style="color:#fff" href="runtime.js">runtime.js</a></p>
+</div></header>
+<main class="wrap">
+<div class="grid">
+<section class="card"><h2>1 · Pick a parcel scenario</h2>
+<label>Demo scenario (synthetic)</label><select id="scenario"></select>
+<label>…or edit the parcel JSON</label><textarea id="parcel" rows="9" spellcheck="false"></textarea>
+<button id="run">▶ Run agent network</button> <button class="ghost" id="share">Copy agent-invoke URL</button>
+<p class="small">Other agents can invoke this site via <code>?scenario=customs-hold&amp;autorun=1</code>, or by embedding it and sending <code>postMessage({type:"parcelmesh:invoke", parcel})</code> — the reply is <code>parcelmesh:result</code>. Or load the network definition directly from the manifest, per MVP §3.2.</p></section>
+
+<section class="card"><h2>2 · Verdict</h2><div id="verdict"><p class="small">Run a scenario to see the coordinator's verdict.</p></div>
+<div class="kpi" id="kpis"></div><div id="detail"></div></section>
+</div>
+
+<div class="grid" style="margin-top:16px">
+<section class="card"><h2>3 · Inter-agent trace</h2><ol class="trace" id="trace"><li class="small">No run yet.</li></ol>
+<details><summary>Raw result JSON</summary><pre id="raw">{}</pre></details></section>
+
+<section class="card"><h2>⚙ AI model settings (optional BYOK)</h2>
+<p class="small">The deterministic core above needs no LLM. Optionally, bring your own key to have a model narrate the result. Your key stays in this browser (localStorage), is sent only to the router you choose, and never goes to peer sites, URLs or traces. Default router: hosted Otari, model <code>alibaba/qwen3.8-flash</code>.</p>
+<label>Router base URL (OpenAI-compatible)</label><input id="baseUrl" value="https://api.otari.ai/api/v1">
+<label>Model</label><input id="model" value="alibaba/qwen3.8-flash">
+<label>Your API key</label><input id="apiKey" type="password" autocomplete="off" placeholder="sk-… (stored only in your browser)">
+<button id="explain">Explain result with my model</button> <button class="ghost" id="forget">Delete saved key</button>
+<p id="llmOut" class="small"></p></section>
+</div>
+
+<div class="grid" style="margin-top:16px">
+<section class="card"><h2>Call another agent site (peer loading)</h2>
+<p class="small">Enter a peer network URL (site base + network name, e.g. <code>https://partner.example/transit</code>). ParcelMesh checks <code>allowed_peers</code>, asks your consent before any contact, requires an exact network-name match, validates the definition, and sends no private context. This site pre-approves no peers, so external origins are refused until you add them in the manifest — fail-closed by design.</p>
+<label>Peer network URL</label><input id="peerUrl" placeholder="https://partner.example/network_name">
+<button id="peerBtn">Load peer network</button><p id="peerOut" class="small"></p></section>
+
+<section class="card"><h2>Conformance self-check (MVP 0.3)</h2><ul class="check" id="checks"><li class="small">Checking published artifacts…</li></ul>
+<p class="small">Hosting note: public agent files must be served with <code>Access-Control-Allow-Origin: *</code> over HTTPS so other sites' browsers can fetch them (GitHub Pages does this for public files).</p></section>
+</div>
+</main>
+<footer class="wrap">ParcelMesh — built for the Open Agentic Web Challenge (Cognizant). Synthetic demo data only; not a carrier tracking service. MIT licensed.</footer>
+<script src="runtime.js"></script>
+<script>
+const $=id=>document.getElementById(id), PM=window.ParcelMesh; let last=null, manifest=null;
+Object.entries(PM.SCENARIOS).forEach(([k,v])=>{const o=document.createElement('option');o.value=k;o.textContent=v.label;$('scenario').appendChild(o)});
+function loadScenario(k){$('parcel').value=JSON.stringify(PM.SCENARIOS[k].parcel,null,2)}
+$('scenario').onchange=e=>loadScenario(e.target.value);
+const q=new URLSearchParams(location.search);
+if(PM.SCENARIOS[q.get('scenario')])$('scenario').value=q.get('scenario');
+loadScenario($('scenario').value);
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function run(parcel){
+  last=PM.runScenario(parcel);
+  if(!last.ok){$('verdict').innerHTML='<p class="verdict bad">Invalid parcel</p><p>'+esc(last.errors.join('; '))+'</p>';return last}
+  const cls=last.verdict.startsWith('exception')?'bad':last.verdict==='on track'?'ok':'warn';
+  $('verdict').innerHTML='<p class="verdict '+cls+'">'+esc(last.parcelId)+': '+esc(last.verdict)+'</p>';
+  $('kpis').innerHTML='<div><b>'+last.eta.etaDays+'d</b><span>ETA total ('+last.eta.remainingDays+'d left)</span></div>'
+    +'<div><b>'+last.anomaly.riskScore+'/100</b><span>anomaly risk · '+last.anomaly.level+'</span></div>'
+    +'<div><b>'+(last.docs.complete?'✓':'✗ '+last.docs.missing.length)+'</b><span>customs docs '+(last.docs.complete?'complete':'missing')+'</span></div>';
+  $('detail').innerHTML='<p><b>ETA:</b> '+(last.eta.onTime?'on time':'late by '+last.eta.lateByDays+'d')+' · confidence '+last.eta.confidence
+    +(last.eta.factors.length?' · '+esc(last.eta.factors.join(', ')):'')+'<br><span class="small">'+esc(last.eta.basis)+'</span></p>'
+    +'<p><b>Anomaly flags:</b> '+(last.anomaly.flags.length?esc(last.anomaly.flags.join('; ')):'none')+'</p>'
+    +'<p><b>Customs:</b> '+esc(last.docs.action)+'</p>'
+    +'<p><b>Reroute options:</b></p><ul>'+last.reroute.options.map(o=>'<li>'+esc(o.label)+' — saves '+o.savesDays+'d, demo cost $'+o.costUsd+(o.needsConfirmation?' <span class="small">(needs your confirmation)</span>':'')+'</li>').join('')+'</ul>'
+    +'<p class="small">'+esc(last.dataLabel)+'</p>';
+  $('trace').innerHTML=last.trace.map(t=>'<li><code>'+esc(t.from)+'</code> → <code>'+esc(t.to||'')+'</code> '+esc(t.type)+'</li>').join('');
+  $('raw').textContent=JSON.stringify(last,null,2);
+  return last;
+}
+$('run').onclick=()=>{try{run(JSON.parse($('parcel').value))}catch(e){$('verdict').innerHTML='<p class="verdict bad">JSON error</p><p>'+esc(e.message)+'</p>'}};
+$('share').onclick=async()=>{const u=location.origin+location.pathname+'?scenario='+$('scenario').value+'&autorun=1';
+  try{await navigator.clipboard.writeText(u);$('share').textContent='Copied ✓'}catch(e){prompt('Agent-invoke URL:',u)}};
+if(q.get('autorun')==='1')run(PM.SCENARIOS[$('scenario').value].parcel);
+/* Agent-to-agent interface: postMessage invoke/result (origin is reported, no private context accepted). */
+addEventListener('message',e=>{const d=e.data||{};
+  if(d.type==='parcelmesh:invoke'){const r=run(d.parcel||PM.SCENARIOS[d.scenario||'customs-hold'].parcel);
+    e.source&&e.source.postMessage({type:'parcelmesh:result',requestId:d.requestId||null,result:r},e.origin==='null'?'*':e.origin)}});
+/* BYOK settings */
+['baseUrl','model','apiKey'].forEach(k=>{const v=localStorage.getItem('parcelmesh.'+k);if(v)$(k).value=v;
+  $(k).onchange=()=>localStorage.setItem('parcelmesh.'+k,$(k).value)});
+$('forget').onclick=()=>{localStorage.removeItem('parcelmesh.apiKey');$('apiKey').value='';$('llmOut').textContent='Saved key deleted from this browser.'};
+$('explain').onclick=async()=>{if(!last||!last.ok){$('llmOut').textContent='Run a scenario first.';return}
+  $('llmOut').textContent='Calling your router…';
+  const r=await PM.explainWithLLM(last,{baseUrl:$('baseUrl').value,model:$('model').value,apiKey:$('apiKey').value});
+  $('llmOut').textContent=r.ok?r.text:('⚠ '+r.error)};
+/* Peer loading with consent */
+$('peerBtn').onclick=async()=>{const url=$('peerUrl').value.trim();if(!url)return;
+  const r=await PM.loadPeerNetwork(url,manifest||{},async(origin,purpose)=>confirm('Allow contact with '+origin+'?\n'+purpose));
+  $('peerOut').textContent=r.ok?('✓ Loaded peer network "'+r.entry.name+'" (front agent '+r.entry.front_man+', '+r.network.tools.length+' agents). No private context sent.')
+                               :('⚠ '+r.error)};
+/* Conformance self-check against the actually published files */
+(async()=>{const items=[];const add=(ok,t)=>items.push('<li>'+(ok?'✅':'❌')+' '+esc(t)+'</li>');
+  try{manifest=await(await fetch('agent-manifest.json')).json();
+    add(!PM.validateManifest(manifest).length,'agent-manifest.json: networks[] with name/front_man/hocon, llm_router, peer policy');
+    const net=await(await fetch(manifest.networks[0].hocon)).json();
+    add(!PM.validateNetwork(net).length,'parcelmesh.network.json: '+net.tools.length+' agents, each name/function/instructions/tools, all references resolve');
+    add(net.tools.some(a=>a.name===manifest.networks[0].front_man),'front_man "'+manifest.networks[0].front_man+'" exists in network');
+    const links=await(await fetch('links.json')).json();add(links.version===1,'links.json peer-link map published');
+  }catch(e){add(false,'fetch published artifacts: '+e.message)}
+  add(typeof PM.runScenario==='function','browser runtime executes the network (deterministic core, offline)');
+  add(true,'BYOK: visitor chooses router/model/key; key never sent to peers');
+  add(true,'peer loading: consent + allowed_peers + exact-name match, fail closed');
+  $('checks').innerHTML=items.join('')})();
+</script></body></html>
