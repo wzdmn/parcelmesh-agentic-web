@@ -1,0 +1,1 @@
+{"description":"Optional discovery metadata (MVP 0.3 §3.3); not required for conformance or peer execution.","front_man":"parcel_coordinator","manifest":"../../agent-manifest.json","name":"parcelmesh","network":"../../parcelmesh.network.json"}
